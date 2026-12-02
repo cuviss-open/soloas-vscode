@@ -1,3 +1,4 @@
+import { scriptRoots, moduleNameForFile } from './scriptRoots';
 
 /*---------------------------------------------------------
  * Copyright (C) Microsoft Corporation. All rights reserved.
@@ -900,26 +901,13 @@ export class ASDebugSession extends LoggingDebugSession
 
     private gatherRootPaths() : Array<string>
     {
-        let roots = [];
-        for (let workspaceFolder of vscode.workspace.workspaceFolders)
-        {
-            roots.push(workspaceFolder.uri.fsPath);
-        }
-        return roots;
+        return scriptRoots((vscode.workspace.workspaceFolders || [])
+            .filter(folder => folder.uri.scheme === 'file').map(folder => folder.uri.fsPath));
     }
 
     private GetModuleNameForFilepath(filePath: string) : string
     {
-        for (let root of this._rootPaths)
-        {
-            let relativePath = path.relative(root, filePath);
-            if (filePath.includes(relativePath))
-            {
-                return relativePath.split(path.sep).join(".").replace(".as", "");
-            }
-        }
-
-        return "";
+        return moduleNameForFile(this._rootPaths, filePath);
     }
 
     private receiveDebugVersion(msg: unreal.Message)

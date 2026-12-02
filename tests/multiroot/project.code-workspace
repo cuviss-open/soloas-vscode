@@ -1,0 +1,20 @@
+{
+  "folders": [
+    {
+      "name": "Game",
+      "path": "Game"
+    },
+    {
+      "name": "Plugin",
+      "path": "Plugin"
+    },
+    {
+      "name": "GFP",
+      "path": "GFP"
+    },
+    {
+      "name": "Mod",
+      "path": "Mod"
+    }
+  ]
+}

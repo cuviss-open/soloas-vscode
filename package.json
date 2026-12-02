@@ -2,7 +2,7 @@
     "name": "soloas",
     "displayName": "soloAS",
     "description": "soloAS（Unreal Engine AngelScript）编辑与调试扩展，基于 Hazelight 维护的 UE-AS 官方扩展。 Editing and debugging for soloAS, based on the official UE-AS extension maintained by Hazelight.",
-    "version": "0.3.0",
+    "version": "0.4.0",
     "publisher": "cuviss",
     "icon": "brand/soloas-icon-128.png",
     "engines": {
@@ -693,7 +693,7 @@
         "postinstall": "cd extension && npm install && cd ../language-server && npm install && cd ..",
         "pegjs:compile": "cd language-server/pegjs && peggy angelscript.pegjs --allowed-start-rules start,start_global,start_class,start_enum,start_lambda",
         "pegjs:test": "cd language-server/pegjs && peggy angelscript.pegjs --allowed-start-rules start,start_global,start_class,start_enum,start_lambda --trace --test-file test.as -S start",
-        "test": "node tests/test_parser.js && node tests/test_manifest.js tests/upstream-package.json && language-server/node_modules/.bin/esbuild tests/test_inheritance.js --bundle --platform=node --outfile=/tmp/soloas-test-inheritance.js && node /tmp/soloas-test-inheritance.js && python3 tests/test_fork.py"
+        "test": "extension/node_modules/.bin/esbuild extension/src/scriptRoots.ts --bundle --platform=node --outfile=/tmp/soloas-test-script-roots.js && node tests/test_script_roots.js && node tests/test_parser.js && node tests/test_manifest.js tests/upstream-package.json && language-server/node_modules/.bin/esbuild tests/test_inheritance.js --bundle --platform=node --outfile=/tmp/soloas-test-inheritance.js && node /tmp/soloas-test-inheritance.js && python3 tests/test_fork.py && python3 tests/test_script_roots_lsp.py"
     },
     "bugs": {
         "url": "https://github.com/cuviss-open/soloas-vscode/issues"

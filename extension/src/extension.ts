@@ -5,6 +5,7 @@
 'use strict';
 
 import * as path from 'path';
+import { isSingleProjectScript } from './scriptRoots';
 
 import { workspace, ExtensionContext, TextDocument, Range, InlayHint } from 'vscode';
 import { LanguageClient, LanguageClientOptions, ServerOptions, Definition, TransportKind, Diagnostic, RequestType, ExecuteCommandRequest, ExecuteCommandParams, ExecuteCommandRegistrationOptions, TextDocumentPositionParams, ImplementationRequest, TypeDefinitionRequest, TextDocumentItem } from 'vscode-languageclient/node';
@@ -47,9 +48,20 @@ export function activate(context: ExtensionContext) {
         debug: { module: serverModule, transport: TransportKind.ipc, options: debugOptions }
     }
 
+    const folders = (workspace.workspaceFolders || [])
+        .filter(folder => folder.uri.scheme === 'file').map(folder => folder.uri.fsPath);
+    if (isSingleProjectScript(folders)) {
+        const item = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left);
+        const zh = vscode.env.language.toLowerCase().startsWith('zh');
+        item.text = zh ? '$(info) SoloAS: 插件和 Mod 脚本' : '$(info) SoloAS: plugin and mod scripts';
+        item.tooltip = zh ? '要同时编写插件和 Mod 脚本，请在编辑器中使用 SoloAS → 在 VS Code 中打开'
+            : 'To edit plugin and mod scripts too, use SoloAS → Open in VS Code in the editor';
+        item.show();
+        context.subscriptions.push(item);
+    }
+
     // Options to control the language client
     let clientOptions: LanguageClientOptions = {
-        // Register the server for plain text documents
         documentSelector: [{scheme: 'file', language: 'soloas-angelscript'}],
         synchronize: {
             fileEvents: workspace.createFileSystemWatcher('**/*.as'),
