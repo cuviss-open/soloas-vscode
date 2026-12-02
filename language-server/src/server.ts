@@ -298,6 +298,7 @@ let RootUris : string[] = [];
 
 // These should all be optional extras, i.e. the server should still function normally if it's undefined.
 type InitializationOptions = {
+    scriptRootFolders?: WorkspaceFolder[],
     additionalScriptRootFolders?: WorkspaceFolder[]
 } | undefined;
 
@@ -308,7 +309,13 @@ connection.onInitialize((_params): InitializeResult => {
 
     let Roots = [];
 
-    if (_params.workspaceFolders == null) {
+    const initializationOptions = _params.initializationOptions as InitializationOptions;
+    if (initializationOptions?.scriptRootFolders?.length) {
+        for (const folder of initializationOptions.scriptRootFolders) {
+            Roots.push(URI.parse(folder.uri).fsPath);
+            RootUris.push(decodeURIComponent(folder.uri));
+        }
+    } else if (_params.workspaceFolders == null) {
         Roots.push(_params.rootPath);
         RootUris.push(decodeURIComponent(_params.rootUri));
     } else {
@@ -317,8 +324,6 @@ connection.onInitialize((_params): InitializeResult => {
             RootUris.push(decodeURIComponent(Workspace.uri));
         }
     }
-
-    const initializationOptions = _params.initializationOptions as InitializationOptions;
 
     const additionalFolders = initializationOptions?.additionalScriptRootFolders;
     if (additionalFolders) {
@@ -1027,8 +1032,8 @@ function getModuleName(uri : string) : string
     let modulename = decodeURIComponent(uri);
 
     // This assumes all relative paths are globally unique.
-    for (let rootUri of RootUris) {
-        if (modulename.startsWith(rootUri)) {
+    for (let rootUri of RootUris.slice().sort((a, b) => b.length - a.length)) {
+        if (modulename.startsWith(rootUri + '/')) {
             modulename = modulename.replace(rootUri, "");
             break;
         }
