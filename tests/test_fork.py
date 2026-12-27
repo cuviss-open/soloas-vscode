@@ -33,6 +33,21 @@ void Test(IFoo Captured)
     Cast<IFoo>(Object).Call();
 }
 interface UWrong {}
+/** Type-level docs for FDocBox. */
+struct FDocBox
+{
+    /** Constructor-specific docs for FDocBox. */
+    FDocBox(int Value) {}
+}
+class UNetSample : UObject
+{
+    void NetSync() {}
+    void CrumbStep() {}
+}
+void TestDocBox()
+{
+    FDocBox Box = FDocBox(1);
+}
 '''
 
 finish_types = threading.Event()
@@ -164,6 +179,31 @@ class ForkLSP(unittest.TestCase):
         self.notify('textDocument/didOpen', {'textDocument': {'uri': self.uri, 'languageId': 'soloas-angelscript', 'version': 1, 'text': SOURCE}})
         self.request('textDocument/documentSymbol', {'textDocument': {'uri': self.uri}})
         self.assertTrue(any("Type 'UWrong' violates" in d['message'] for d in self.diagnostics.get(self.uri, [])), self.diagnostics.get(self.uri))
+
+    def test_constructor_documentation(self):
+        lines = SOURCE.splitlines()
+        line = next(i for i, text in enumerate(lines) if "FDocBox(1)" in text)
+        character = lines[line].index("FDocBox(1)") + len("FDocBox(")
+        sig = self.request("textDocument/signatureHelp", {"textDocument": {"uri": self.uri}, "position": {"line": line, "character": character}})
+        sigs = {s["label"]: s["documentation"]["value"] for s in sig["signatures"]}
+        self.assertIn("Constructor-specific docs for FDocBox", sigs["FDocBox FDocBox(int Value)"])
+        self.assertNotIn("Type-level docs for FDocBox", sigs["FDocBox FDocBox(int Value)"])
+        self.assertIn("Type-level docs for FDocBox", sigs["FDocBox FDocBox()"])
+        self.assertEqual(sig["activeSignature"], 0)
+        self.assertEqual(sig["activeParameter"], 0)
+
+    def test_haze_rpc_actions_disabled_by_default(self):
+        lines = SOURCE.splitlines()
+        for name in ("NetSync", "CrumbStep"):
+            line = next(i for i, text in enumerate(lines) if f"void {name}()" in text)
+            col = lines[line].index(name)
+            actions = self.request("textDocument/codeAction", {
+                "textDocument": {"uri": self.uri},
+                "range": {"start": {"line": line, "character": col}, "end": {"line": line, "character": col + len(name)}},
+                "context": {"diagnostics": []},
+            }) or []
+            titles = [a.get("title", "") for a in actions]
+            self.assertFalse(any("NetFunction" in t or "CrumbFunction" in t for t in titles), titles)
 
     def test_z_incremental_edit(self):
         updated = SOURCE.replace('int Argument', 'int Changed').replace('Print(Argument)', 'Print(Changed)').replace('return Argument', 'return Changed')
