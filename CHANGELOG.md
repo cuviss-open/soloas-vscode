@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.5.0
+
+- 与 soloAS 0.5.0 版本同步，并合入上游 Unreal Angelscript 1.9.5 更新。
+- 支持在 `access` 访问说明符中使用带点号的模块路径与命名空间标识符。
+- 修复构造函数自带文档注释被所属类型文档覆盖的问题，并改进无命名参数时的签名提示定位。
+- 保留上游受 `useAngelscriptHaze` 门控的代码操作实现，在 soloAS 环境下默认关闭。
+- Synchronized with soloAS 0.5.0 and merged upstream Unreal Angelscript 1.9.5 updates.
+- Allow dotted module paths and namespaced identifiers in `access` specifier elements.
+- Fix constructor documentation comments being overridden by their type documentation and improve signature help argument matching.
+- Retain upstream `useAngelscriptHaze`-gated code actions, disabled by default in soloAS environments.
+
 ## 0.4.0
 
 - 打开 soloAS 编辑器生成的多根工作区（SoloAS → 在 VS Code 中打开），即可同时编写项目、插件和 Mod 的脚本，并在其中命中断点（需要 soloAS 0.4.0）。

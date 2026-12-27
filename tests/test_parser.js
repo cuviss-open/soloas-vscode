@@ -24,4 +24,10 @@ for (const [text, rule] of [
     ['Values.Sort(Other)', 'start'],
     ['Cast<UObject>(Value).Name', 'start'],
 ]) assert.ok(parse(text, rule, {precedesBlock: true}), text);
+const accessSpec = parse('access Internal = My.Module, My::Namespace, UOther(readonly), *', 'start_class');
+assert.strictEqual(accessSpec.type, nodes.AccessDeclaration);
+assert.deepStrictEqual(
+    accessSpec.classList.map(x => x.className.value),
+    ['My.Module', 'My::Namespace', 'UOther', '*']
+);
 console.log('PEG syntax and existing syntax: passed');
